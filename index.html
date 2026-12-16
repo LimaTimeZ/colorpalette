@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paleta de llum i ombra</title>
+<meta name="claude:search" content="Generador de paletes de colors en català, castellà i anglès: escrius un color base (RGB, RGBA, HEX, HSL, OKLCH, CMYK, Pantone, RAL o NCS) i obtens el color de llum, el base i l’ombra segons la teoria del color. Inclou una esfera il·luminada i un menú lateral amb aplicacions Android.">
+<style>
+:root{color-scheme:light;--bg:#c9c9c9;--panel:#e4e4e4;--ink:#1c1c1c;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#404040;--panel:#2e2e2e;--ink:#f2f2f2}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#404040;--panel:#2e2e2e;--ink:#f2f2f2}
+*{box-sizing:border-box}
+body{margin:0;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.5}
+main{max-width:760px;margin:auto;padding:24px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{margin:0;font-size:clamp(1.35rem,6vw,1.7rem)}
+h2{font-size:1.2rem;margin:32px 0 8px}
+input,button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--ink);border-radius:6px;padding:8px 10px}
+button{cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.barra{display:flex;align-items:center;gap:8px;margin-left:auto}
+.idiomes{display:flex;gap:4px}.idiomes button{padding:4px 10px}
+.menu,.tanca{display:flex;align-items:center;justify-content:center;width:40px;height:34px;padding:0}
+.menu svg,.tanca svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+#vel{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+#calaix{position:fixed;top:0;right:0;bottom:0;width:min(320px,85vw);background:var(--panel);z-index:21;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:-4px 0 16px rgba(0,0,0,.25);display:flex;flex-direction:column}
+body.obert #vel{opacity:1;pointer-events:auto}
+body.obert #calaix{transform:none;visibility:visible;transition:transform .25s,visibility 0s}
+@media (prefers-reduced-motion:reduce){#vel,#calaix{transition:none!important}}
+#calaix .tanca{align-self:flex-end}
+#calaix h2{margin:8px 0 12px}
+#llista a{display:flex;align-items:center;gap:12px;padding:10px 4px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--bg)}
+.ic{display:flex;align-items:center;justify-content:center;width:43px;height:43px;padding:0}
+.ic svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#estat{min-height:1.4em;margin:0 0 4px;font-size:.85rem}
+.fmt{flex:0 0 auto}.c{min-width:180px}
+.entrada{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:flex;flex-direction:column;flex:1;min-width:0}
+input[type=color]{width:56px;height:43px;padding:3px}
+.ajuda{font-size:.85rem;margin:6px 0}
+#error{min-height:1.5em;margin:4px 0}
+#esfera{width:min(200px,56vw);aspect-ratio:1;height:auto;border-radius:50%;margin:12px auto 24px;touch-action:none;-webkit-user-select:none;user-select:none}
+.mostres{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.mostra{background:var(--panel);border-radius:8px;overflow:hidden;padding-bottom:10px}
+.color{height:110px;margin-bottom:8px}
+.mostra strong{display:block;text-align:center;margin-bottom:4px}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 10px;font-size:.85rem}
+.fila button{font-size:.8rem;padding:2px 6px;text-align:right;overflow-wrap:anywhere}
+.ico{width:36px;height:36px;border-radius:8px;object-fit:cover}
+.ph{display:flex;align-items:center;justify-content:center;background:var(--bg);font-weight:700}
+.ph.ico{width:36px;height:36px}
+
+/* ---- Animacions ---- */
+@property --c1{syntax:'<color>';inherits:false;initial-value:#e8f3f0}
+@property --c2{syntax:'<color>';inherits:false;initial-value:#6caea2}
+@property --c3{syntax:'<color>';inherits:false;initial-value:#2f5a52}
+@property --lx{syntax:'<percentage>';inherits:false;initial-value:33%}
+@property --ly{syntax:'<percentage>';inherits:false;initial-value:30%}
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(.86,1.12)}60%{transform:scale(1.1,.93)}100%{transform:scale(1)}}
+@keyframes ona{to{transform:scale(1);opacity:0}}
+@keyframes salta{40%{transform:translateY(-9px) scale(1.2);color:var(--acc,#6caea2)}}
+@keyframes entra{from{opacity:0;transform:translateX(30px)}}
+@keyframes surt{from{opacity:0;transform:translateY(22px) scale(.88)}}
+.pop{animation:pop .45s}
+button,#llista a{position:relative;overflow:hidden}
+.ond{position:absolute;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);animation:ona .55s ease-out forwards;pointer-events:none}
+.part{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:50}
+button,select,input{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,background-color .2s}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--acc,#888)}
+h1 .w{display:inline-block;white-space:nowrap}
+h1 .w span{display:inline-block}
+#esfera{cursor:pointer;background:radial-gradient(circle at var(--lx) var(--ly),var(--c1) 0 8%,var(--c2) 45%,var(--c3) 80%);box-shadow:0 22px 30px -14px var(--c3);transition:--c1 .45s,--c2 .45s,--c3 .45s,--lx .15s,--ly .15s,transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .45s}
+.mostra{animation:surt .55s backwards;animation-delay:calc(var(--i) * 90ms);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+.color{cursor:pointer;transition:background-color .45s,filter .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.fila{transition:background-color .15s}
+#llista a{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+#llista a .ico{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.menu svg,.tanca svg,.ic svg{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+body.obert #llista a{animation:entra .45s backwards;animation-delay:calc(var(--i) * 80ms + 120ms)}
+@media (hover:hover){
+  button:hover{transform:translateY(-2px) scale(1.06)}
+  input:hover,select:hover{transform:translateY(-1px)}
+  h1:hover .w span{animation:salta .55s calc(var(--i) * 28ms)}
+  #esfera:hover{transform:scale(1.07)}
+  .mostra:hover{transform:translateY(-7px) rotate(-.8deg);box-shadow:0 16px 26px -12px rgba(0,0,0,.5)}
+  .mostra:nth-child(even):hover{transform:translateY(-7px) rotate(.8deg)}
+  .color:hover{filter:brightness(1.1) saturate(1.1);transform:scale(1.05)}
+  .fila:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+  #llista a:hover{transform:translateX(8px)}
+  #llista a:hover .ico{transform:rotate(-9deg) scale(1.15)}
+  .tanca:hover svg{transform:rotate(90deg) scale(1.15)}
+  .menu:hover svg,.ic:hover svg{transform:scale(1.25) rotate(-6deg)}
+}
+/* Efectes en tocar (mòbil) i en prémer (ratolí) */
+button:active{transform:scale(.92)}
+.mostra:active{transform:translateY(-5px) scale(1.02);box-shadow:0 14px 24px -12px rgba(0,0,0,.5)}
+.color:active{filter:brightness(1.1) saturate(1.1);transform:scale(1.05)}
+.fila:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+#llista a:active{transform:translateX(8px)}
+#llista a:active .ico{transform:rotate(-9deg) scale(1.15)}
+#esfera:active{transform:scale(1.07)}
+h1.bota .w span{animation:salta .55s calc(var(--i) * 28ms)}
+body.obert{overflow:hidden}
+#calaix{overscroll-behavior:contain;overflow-y:auto}
+
+/* ---- Responsive ---- */
+@media (max-width:520px){
+  main{padding-top:16px}
+  .fmt{flex:1 1 100%}
+  .fmt select{width:100%}
+  .c{min-width:120px}
+  .color{height:90px}
+  .mostres{gap:10px}
+}
+@media (pointer:coarse){
+  .idiomes button{min-height:40px;min-width:44px}
+  .menu,.tanca{width:44px;height:40px}
+  .fila{padding:4px 10px}
+  .fila button{min-height:36px;padding:6px 8px}
+  #llista a{padding:14px 4px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1></h1>
+  <div class="barra">
+    <div class="idiomes" id="idiomes">
+      <button data-l="ca">CA</button><button data-l="es">ES</button><button data-l="en">EN</button>
+    </div>
+    <button id="obre" class="menu" aria-haspopup="dialog" aria-controls="calaix" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+</header>
+<div class="entrada">
+  <label class="fmt"><span data-t="fmt"></span><select id="fmt"></select></label>
+  <label class="c"><span data-t="label"></span>
+    <input id="col" value="108, 175, 162" autocomplete="off" spellcheck="false"></label>
+  <input type="color" id="picker" aria-label="Color">
+  <button id="copia" class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+  <button id="baixa" class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
+</div>
+<p id="error" role="alert"></p>
+<p id="estat" role="status"></p>
+<div id="esfera" role="img"></div>
+<div class="mostres" id="mostres"></div>
+<p data-t="theory"></p>
+
+</main>
+<div id="vel"></div>
+<aside id="calaix" role="dialog" aria-modal="true" aria-labelledby="titolCalaix" inert>
+  <button id="tanca" class="tanca"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h2 id="titolCalaix" data-t="apps"></h2>
+  <nav id="llista"></nav>
+</aside>
+<script src="script.js"></script>
+</body>
+</html>
